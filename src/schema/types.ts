@@ -60,7 +60,7 @@ export type IrResultFailure = {
   atLeast?: number;
   message?: string;
   code?: string;
-  retryable?: true;
+  retryable?: boolean;
 };
 
 export type IrResult = {
@@ -69,6 +69,7 @@ export type IrResult = {
   fields?: Record<string, string>;
   omit?: string[];
   required?: string[];
+  lists?: string[];
 };
 
 export type IrSurfaceLimits = {
