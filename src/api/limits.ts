@@ -1,4 +1,4 @@
-import type { IrSurfaceLimits } from '../schema/types.js';
+import type { IrResult, IrSurfaceLimits } from '../schema/types.js';
 
 export type LimitedResult = {
   text: string;
@@ -62,4 +62,26 @@ export const limitResult = (
   }
 
   return { text, truncated: cut.truncated };
+};
+
+export const limitLists = (
+  rule: IrResult | undefined,
+  value: unknown,
+  limit: number,
+): unknown => {
+  if (!isRecord(value)) {
+    return value;
+  }
+
+  const limited = { ...value };
+
+  for (const name of rule?.lists ?? []) {
+    const list = limited[name];
+
+    if (Array.isArray(list)) {
+      limited[name] = list.slice(0, limit);
+    }
+  }
+
+  return limited;
 };
