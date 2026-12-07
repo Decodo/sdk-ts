@@ -2,7 +2,7 @@
 
 import type { IrFlowSections } from '../schema/types.js';
 
-export const flowSectionsVersion = "2.11.0";
+export const flowSectionsVersion = "2.12.0";
 
 export const flowSections: IrFlowSections = {
   "operations": {
@@ -168,7 +168,7 @@ export const flowSections: IrFlowSections = {
             "minimum": 1,
             "maximum": 20,
             "default": 10,
-            "description": "Highest number of organic results to return; fewer may come back. Used only for a key with a search credential, ignored otherwise."
+            "description": "Highest number of results to return; fewer may come back. Used only for a key with a search credential, ignored otherwise."
           },
           "geo": {
             "type": "string",
@@ -1104,6 +1104,10 @@ export const flowSections: IrFlowSections = {
                 "message": "message",
                 "code": "status_code"
               }
+            ],
+            "lists": [
+              "organic",
+              "search_results"
             ]
           }
         },
@@ -2473,6 +2477,10 @@ export const flowSections: IrFlowSections = {
                 "message": "message",
                 "code": "status_code"
               }
+            ],
+            "lists": [
+              "organic",
+              "search_results"
             ]
           }
         },
@@ -3842,6 +3850,10 @@ export const flowSections: IrFlowSections = {
                 "message": "message",
                 "code": "status_code"
               }
+            ],
+            "lists": [
+              "organic",
+              "search_results"
             ]
           }
         },

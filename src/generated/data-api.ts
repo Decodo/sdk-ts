@@ -14,7 +14,7 @@ export interface RunSearchRequest {
    */
   query: string;
   /**
-   * Highest number of organic results to return; fewer may come back. Used only for a key with a search credential, ignored otherwise.
+   * Highest number of results to return; fewer may come back. Used only for a key with a search credential, ignored otherwise.
    */
   limit?: number;
   /**
@@ -58,7 +58,29 @@ export type RunSearchResponse =
        * Observed as an empty string.
        */
       url?: string;
+      /**
+       * The result list without a search credential.
+       */
       organic?: {
+        link?: string;
+        original_link?: string;
+        title?: string;
+        /**
+         * For a key with a search credential, the first entry of outline.
+         */
+        description?: string;
+        /**
+         * Every snippet for the result. Sent only for a key with a search credential.
+         */
+        outline?: string[];
+        extensions?: unknown[];
+        rank?: number;
+        [k: string]: unknown;
+      }[];
+      /**
+       * The result list for a key with a search credential, in place of organic. Read whichever of the two is present.
+       */
+      search_results?: {
         link?: string;
         original_link?: string;
         title?: string;
@@ -447,7 +469,7 @@ const dataApiRequestJsonSchemas = {
         "minimum": 1,
         "maximum": 20,
         "default": 10,
-        "description": "Highest number of organic results to return; fewer may come back. Used only for a key with a search credential, ignored otherwise."
+        "description": "Highest number of results to return; fewer may come back. Used only for a key with a search credential, ignored otherwise."
       },
       "geo": {
         "type": "string",
