@@ -9,7 +9,7 @@ export type {
   JobResultsPageOptions,
   WaitOptions,
 } from './api/flows.js';
-export { limitResult } from './api/limits.js';
+export { limitLists, limitResult } from './api/limits.js';
 export type { LimitedResult } from './api/limits.js';
 export { readResult } from './api/results.js';
 export { buildToolInputSchema, buildToolRequest, runTool } from './api/tools.js';

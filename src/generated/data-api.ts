@@ -3,18 +3,46 @@
 import * as z from 'zod';
 
 /**
- * Fields other than these are dropped before the upstream call.
+ * Fields other than these are dropped before the upstream call. A key with a
+ * search credential is served by the newer search: it uses query, geo, gl and
+ * limit, and accepts the other fields without using them.
+ *
  */
 export interface RunSearchRequest {
+  /**
+   * At most 2048 characters for a key with a search credential.
+   */
   query: string;
-  url?: string;
-  uule?: string;
-  gl?: string;
+  /**
+   * Highest number of results to return; fewer may come back. Used only for a key with a search credential, ignored otherwise.
+   */
+  limit?: number;
+  /**
+   * For a key with a search credential, a country name or 2-letter code; a value that is neither is ignored.
+   */
   geo?: string;
+  /**
+   * For a key with a search credential, a 2-letter country code used when geo is absent.
+   */
+  gl?: string;
+  /**
+   * Ignored for a key with a search credential.
+   */
+  url?: string;
+  /**
+   * Ignored for a key with a search credential.
+   */
+  uule?: string;
+  /**
+   * Ignored for a key with a search credential.
+   */
   locale?: string;
+  /**
+   * Ignored for a key with a search credential.
+   */
   input_encoding?: string;
   /**
-   * Not checked to be an integer; forwarded as given.
+   * Not checked to be an integer; forwarded as given. Ignored for a key with a search credential, which always gets the first page.
    */
   page?: number;
   [k: string]: unknown;
@@ -30,11 +58,40 @@ export type RunSearchResponse =
        * Observed as an empty string.
        */
       url?: string;
+      /**
+       * The result list without a search credential.
+       */
       organic?: {
         link?: string;
         original_link?: string;
         title?: string;
+        /**
+         * For a key with a search credential, the first entry of outline.
+         */
         description?: string;
+        /**
+         * Every snippet for the result. Sent only for a key with a search credential.
+         */
+        outline?: string[];
+        extensions?: unknown[];
+        rank?: number;
+        [k: string]: unknown;
+      }[];
+      /**
+       * The result list for a key with a search credential, in place of organic. Read whichever of the two is present.
+       */
+      search_results?: {
+        link?: string;
+        original_link?: string;
+        title?: string;
+        /**
+         * For a key with a search credential, the first entry of outline.
+         */
+        description?: string;
+        /**
+         * Every snippet for the result. Sent only for a key with a search credential.
+         */
+        outline?: string[];
         extensions?: unknown[];
         rank?: number;
         [k: string]: unknown;
@@ -56,10 +113,21 @@ export type RunSearchResponse =
       people_also_ask?: {
         question: string;
         link?: string;
+        /**
+         * Title of the answer, when there is one. Sent only for a key with a search credential.
+         */
+        title?: string;
+        /**
+         * Text of the answer, when there is one. Sent only for a key with a search credential.
+         */
+        snippet?: string;
         [k: string]: unknown;
       }[];
       related_searches?: {
         query?: string;
+        /**
+         * An empty string for a key with a search credential.
+         */
         link?: string;
         [k: string]: unknown;
       }[];
@@ -69,11 +137,21 @@ export type RunSearchResponse =
       answer_box?: {
         [k: string]: unknown;
       };
+      /**
+       * What the search was run with. Without a search credential: engine,
+       * query, locale and gl. With one: query, plus geo and limit when applied.
+       *
+       */
       search_parameters?: {
         engine?: string;
         query?: string;
         locale?: string;
         gl?: string;
+        /**
+         * The 2-letter country code the search used.
+         */
+        geo?: string;
+        limit?: number;
         [k: string]: unknown;
       };
       [k: string]: unknown;
@@ -88,7 +166,7 @@ export type RunSearchResponse =
 
 export interface MapSiteRequest {
   /**
-   * Absolute http or https URL to map.
+   * http or https URL to map. A bare domain such as example.com is treated as https://example.com.
    */
   url: string;
   /**
@@ -121,6 +199,13 @@ export interface MapSiteResponse {
       links: {
         url: string;
       }[];
+      /**
+       * Number of unique links found that passed the filters, before the cut to limit.
+       * Can be larger than the number of links returned. Sitemap files stop being
+       * fetched once limit is reached, so it is not a count of every page on the site.
+       *
+       */
+      total: number;
     };
     /**
      * Always 200. Not the status of the mapped site.
@@ -129,7 +214,7 @@ export interface MapSiteResponse {
     url: string;
     sitemap_status: 'include' | 'only' | 'skip';
     /**
-     * Present when discovery was incomplete, for example the seed page or the sitemap could not be read, child sitemaps were skipped, or the sitemap file cap was hit. Absent when every source was read in full.
+     * Present when discovery was incomplete, for example the seed page or the sitemap could not be read, child sitemaps were skipped, the sitemap file cap was hit, or the call's time budget (30 seconds) ran out before every fetch finished. Absent when every source was read in full.
      */
     warning?: string;
     map_id: string;
@@ -173,7 +258,7 @@ export interface ListCrawlsResponse {
 
 export interface StartCrawlRequest {
   /**
-   * An http or https URL with a host. URLs carrying credentials (user:pass@) are refused.
+   * An http or https URL with a host. A bare domain such as example.com is treated as https://example.com. URLs carrying credentials (user:pass@) are refused.
    */
   url: string;
   limit?: number;
@@ -372,35 +457,49 @@ const dataApiRequestJsonSchemas = {
     "required": [
       "query"
     ],
-    "description": "Fields other than these are dropped before the upstream call.",
+    "description": "Fields other than these are dropped before the upstream call. A key with a\nsearch credential is served by the newer search: it uses query, geo, gl and\nlimit, and accepts the other fields without using them.\n",
     "properties": {
       "query": {
         "type": "string",
-        "minLength": 1
+        "minLength": 1,
+        "description": "At most 2048 characters for a key with a search credential."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20,
+        "default": 10,
+        "description": "Highest number of results to return; fewer may come back. Used only for a key with a search credential, ignored otherwise."
+      },
+      "geo": {
+        "type": "string",
+        "description": "For a key with a search credential, a country name or 2-letter code; a value that is neither is ignored."
+      },
+      "gl": {
+        "type": "string",
+        "description": "For a key with a search credential, a 2-letter country code used when geo is absent."
       },
       "url": {
         "type": "string",
-        "minLength": 1
+        "minLength": 1,
+        "description": "Ignored for a key with a search credential."
       },
       "uule": {
-        "type": "string"
-      },
-      "gl": {
-        "type": "string"
-      },
-      "geo": {
-        "type": "string"
+        "type": "string",
+        "description": "Ignored for a key with a search credential."
       },
       "locale": {
-        "type": "string"
+        "type": "string",
+        "description": "Ignored for a key with a search credential."
       },
       "input_encoding": {
-        "type": "string"
+        "type": "string",
+        "description": "Ignored for a key with a search credential."
       },
       "page": {
         "type": "number",
         "minimum": 1,
-        "description": "Not checked to be an integer; forwarded as given."
+        "description": "Not checked to be an integer; forwarded as given. Ignored for a key with a search credential, which always gets the first page."
       }
     }
   },
@@ -412,7 +511,7 @@ const dataApiRequestJsonSchemas = {
     "properties": {
       "url": {
         "type": "string",
-        "description": "Absolute http or https URL to map."
+        "description": "http or https URL to map. A bare domain such as example.com is treated as https://example.com."
       },
       "limit": {
         "type": "integer",
@@ -489,7 +588,7 @@ const dataApiRequestJsonSchemas = {
     "properties": {
       "url": {
         "type": "string",
-        "description": "An http or https URL with a host. URLs carrying credentials (user:pass@) are refused."
+        "description": "An http or https URL with a host. A bare domain such as example.com is treated as https://example.com. URLs carrying credentials (user:pass@) are refused."
       },
       "limit": {
         "type": "integer",

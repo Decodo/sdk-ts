@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { limitResult } from './limits.js';
+import { limitLists, limitResult } from './limits.js';
 
 describe('limitResult', () => {
   it('returns the value as text when there are no limits', () => {
@@ -26,5 +26,25 @@ describe('limitResult', () => {
       text: '["short"]',
       truncated: false,
     });
+  });
+});
+
+describe('limitLists', () => {
+  const rule = { lists: ['organic', 'search_results'] };
+
+  it('cuts whichever of the named lists the result carries and leaves the rest', () => {
+    expect(limitLists(rule, { search_results: [1, 2, 3], top_stories: [4, 5], status: 'done' }, 2)).toEqual({
+      search_results: [1, 2],
+      top_stories: [4, 5],
+      status: 'done',
+    });
+    expect(limitLists(rule, { organic: [1, 2, 3] }, 1)).toEqual({ organic: [1] });
+  });
+
+  it('returns the value untouched without a rule, without lists or when it is not an object', () => {
+    expect(limitLists(undefined, { organic: [1, 2] }, 1)).toEqual({ organic: [1, 2] });
+    expect(limitLists({}, { organic: [1, 2] }, 1)).toEqual({ organic: [1, 2] });
+    expect(limitLists(rule, 'plain', 1)).toBe('plain');
+    expect(limitLists(rule, { organic: 'not a list' }, 1)).toEqual({ organic: 'not a list' });
   });
 });

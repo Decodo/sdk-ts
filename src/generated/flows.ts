@@ -2,7 +2,7 @@
 
 import type { IrFlowSections } from '../schema/types.js';
 
-export const flowSectionsVersion = "2.8.0";
+export const flowSectionsVersion = "2.12.0";
 
 export const flowSections: IrFlowSections = {
   "operations": {
@@ -156,35 +156,49 @@ export const flowSections: IrFlowSections = {
         "required": [
           "query"
         ],
-        "description": "Fields other than these are dropped before the upstream call.",
+        "description": "Fields other than these are dropped before the upstream call. A key with a\nsearch credential is served by the newer search: it uses query, geo, gl and\nlimit, and accepts the other fields without using them.\n",
         "properties": {
           "query": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "description": "At most 2048 characters for a key with a search credential."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "default": 10,
+            "description": "Highest number of results to return; fewer may come back. Used only for a key with a search credential, ignored otherwise."
+          },
+          "geo": {
+            "type": "string",
+            "description": "For a key with a search credential, a country name or 2-letter code; a value that is neither is ignored."
+          },
+          "gl": {
+            "type": "string",
+            "description": "For a key with a search credential, a 2-letter country code used when geo is absent."
           },
           "url": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "description": "Ignored for a key with a search credential."
           },
           "uule": {
-            "type": "string"
-          },
-          "gl": {
-            "type": "string"
-          },
-          "geo": {
-            "type": "string"
+            "type": "string",
+            "description": "Ignored for a key with a search credential."
           },
           "locale": {
-            "type": "string"
+            "type": "string",
+            "description": "Ignored for a key with a search credential."
           },
           "input_encoding": {
-            "type": "string"
+            "type": "string",
+            "description": "Ignored for a key with a search credential."
           },
           "page": {
             "type": "number",
             "minimum": 1,
-            "description": "Not checked to be an integer; forwarded as given."
+            "description": "Not checked to be an integer; forwarded as given. Ignored for a key with a search credential, which always gets the first page."
           }
         }
       }
@@ -200,7 +214,7 @@ export const flowSections: IrFlowSections = {
         "properties": {
           "url": {
             "type": "string",
-            "description": "Absolute http or https URL to map."
+            "description": "http or https URL to map. A bare domain such as example.com is treated as https://example.com."
           },
           "limit": {
             "type": "integer",
@@ -431,7 +445,7 @@ export const flowSections: IrFlowSections = {
         "properties": {
           "url": {
             "type": "string",
-            "description": "An http or https URL with a host. URLs carrying credentials (user:pass@) are refused."
+            "description": "An http or https URL with a host. A bare domain such as example.com is treated as https://example.com. URLs carrying credentials (user:pass@) are refused."
           },
           "limit": {
             "type": "integer",
@@ -888,12 +902,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -930,12 +944,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -1088,9 +1102,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               }
+            ],
+            "lists": [
+              "organic",
+              "search_results"
             ]
           }
         },
@@ -1131,12 +1148,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -1188,12 +1205,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -1239,12 +1256,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -1286,12 +1303,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -1341,12 +1358,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -1391,12 +1408,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -1439,12 +1456,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -1489,12 +1506,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -1537,12 +1554,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -1578,12 +1595,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -1626,12 +1643,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -1674,12 +1691,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -1723,12 +1740,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -1772,12 +1789,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -1810,12 +1827,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -1863,12 +1880,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -1916,12 +1933,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -1959,12 +1976,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -1995,12 +2012,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -2034,12 +2051,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -2072,12 +2089,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -2108,12 +2125,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -2166,12 +2183,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -2207,12 +2224,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -2258,12 +2275,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -2300,12 +2317,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -2458,9 +2475,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               }
+            ],
+            "lists": [
+              "organic",
+              "search_results"
             ]
           }
         },
@@ -2501,12 +2521,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -2558,12 +2578,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -2609,12 +2629,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -2656,12 +2676,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -2711,12 +2731,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -2761,12 +2781,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -2809,12 +2829,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -2859,12 +2879,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -2907,12 +2927,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -2948,12 +2968,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -2996,12 +3016,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -3044,12 +3064,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -3093,12 +3113,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -3142,12 +3162,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -3180,12 +3200,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -3233,12 +3253,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -3286,12 +3306,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -3329,12 +3349,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -3365,12 +3385,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -3404,12 +3424,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -3442,12 +3462,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -3478,12 +3498,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -3536,12 +3556,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -3577,12 +3597,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -3628,12 +3648,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -3670,12 +3690,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -3828,9 +3848,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               }
+            ],
+            "lists": [
+              "organic",
+              "search_results"
             ]
           }
         },
@@ -3871,12 +3894,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -3918,12 +3941,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -3973,12 +3996,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -4023,12 +4046,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -4071,12 +4094,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -4121,12 +4144,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -4169,12 +4192,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -4210,12 +4233,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -4258,12 +4281,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -4306,12 +4329,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -4355,12 +4378,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -4408,12 +4431,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -4461,12 +4484,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -4497,12 +4520,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -4536,12 +4559,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
@@ -4574,12 +4597,12 @@ export const flowSections: IrFlowSections = {
                 "path": "status",
                 "equals": "failed",
                 "message": "message",
-                "code": "status_code",
-                "retryable": true
+                "code": "status_code"
               },
               {
                 "path": "results.0.status_code",
-                "atLeast": 400
+                "atLeast": 400,
+                "retryable": false
               }
             ],
             "from": "results.0.content"
