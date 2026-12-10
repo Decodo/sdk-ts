@@ -14,6 +14,8 @@ export type { LimitedResult } from './api/limits.js';
 export { readResult } from './api/results.js';
 export { buildToolInputSchema, buildToolRequest, runTool } from './api/tools.js';
 export { BundledSchema } from './schema/bundled-schema.js';
+export { detectHarness } from './schema/harnesses.js';
+export type { HarnessSignals } from './schema/harnesses.js';
 export { RemoteSchema } from './schema/remote-schema.js';
 export type {
   DecodoSchema,
@@ -22,6 +24,7 @@ export type {
   IrCallFlow,
   IrFlow,
   IrFlowSections,
+  IrHarness,
   IrJobFlow,
   IrKeyCheck,
   IrOperation,

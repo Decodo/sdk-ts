@@ -47,6 +47,52 @@ describe('HttpClient integration header', () => {
   });
 });
 
+describe('HttpClient integration client header', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  const sentHeaders = async (
+    integrationClient?: string,
+  ): Promise<Record<string, string>> => {
+    let capturedHeaders: Record<string, string> = {};
+
+    mockFetch((_input, init) => {
+      capturedHeaders = init?.headers as Record<string, string>;
+      return jsonResponse({ ok: true });
+    });
+
+    await new HttpClient({ ...baseConfig, integrationClient }).get('/v3/task/1');
+    return capturedHeaders;
+  };
+
+  it('sends x-integration-client next to x-integration when configured', async () => {
+    const headers = await sentHeaders('claude-code');
+
+    expect(headers['x-integration-client']).toBe('claude-code');
+    expect(headers['x-integration']).toBe('sdk-ts');
+  });
+
+  it.each([undefined, '', '   ', 'a\nb', 'clauše'])(
+    'sends no x-integration-client for %j',
+    async (integrationClient) => {
+      expect(await sentHeaders(integrationClient)).not.toHaveProperty(
+        'x-integration-client',
+      );
+    },
+  );
+
+  it.each([42, true, { name: 'cursor' }, ['cursor'], null])(
+    'sends no x-integration-client for the non-string %j',
+    async (integrationClient) => {
+      expect(
+        await sentHeaders(integrationClient as unknown as string),
+      ).not.toHaveProperty('x-integration-client');
+    },
+  );
+});
+
 describe('HttpClient auth header', () => {
   afterEach(() => {
     vi.unstubAllGlobals();

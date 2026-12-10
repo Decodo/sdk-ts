@@ -5,9 +5,11 @@ import {
 } from '../generated/request-schemas.js';
 import { targetMeta, Target, targets } from '../generated/targets.js';
 import { flowSections, flowSectionsVersion } from '../generated/flows.js';
+import { readHarnesses } from './harnesses.js';
 import type {
   FlowSchema,
   IrFlow,
+  IrHarness,
   IrKeyCheck,
   IrOperation,
   IrSurface,
@@ -17,6 +19,8 @@ export class BundledSchema implements FlowSchema {
   static readonly shared = new BundledSchema();
 
   readonly version = flowSectionsVersion;
+
+  private readonly harnesses = readHarnesses(flowSections.harnesses);
 
   getRequestSchema(target: string) {
     return requestSchemas[target as Target];
@@ -52,5 +56,9 @@ export class BundledSchema implements FlowSchema {
 
   getKeyCheck(): IrKeyCheck | undefined {
     return flowSections.keyCheck;
+  }
+
+  getHarnesses(): IrHarness[] {
+    return [...this.harnesses];
   }
 }

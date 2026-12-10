@@ -7,12 +7,14 @@ import type { TargetMeta } from '../generated/targets.js';
 import { buildTargetMeta } from './build-target-meta.js';
 import { DEFAULT_IR_CACHE_PATH } from './constants.js';
 import { expandPath } from './expand-path.js';
+import { readHarnesses } from './harnesses.js';
 import { resolveLatestIr } from './resolve-latest-ir.js';
 import type {
   CachedIr,
   FlowSchema,
   IrFlow,
   IrFlowSections,
+  IrHarness,
   IrKeyCheck,
   IrOperation,
   IrSurface,
@@ -153,6 +155,7 @@ const flowSectionsOf = (ir: RemoteIr): IrFlowSections => ({
   flows: ir.flows ?? {},
   surfaces: ir.surfaces ?? {},
   keyCheck: ir.keyCheck,
+  harnesses: readHarnesses(ir.harnesses),
 });
 
 const buildRequestSchemas = (ir: RemoteIr): Map<string, z.ZodType> => {
@@ -244,5 +247,9 @@ export class RemoteSchema implements FlowSchema {
 
   getKeyCheck(): IrKeyCheck | undefined {
     return this.flowSections.keyCheck;
+  }
+
+  getHarnesses(): IrHarness[] {
+    return [...(this.flowSections.harnesses ?? [])];
   }
 }

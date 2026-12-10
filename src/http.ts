@@ -22,6 +22,14 @@ export type HttpClientConfig = {
   auth: BasicAuth | ApiKeyAuth;
   timeoutMs: number;
   integrationHeader?: string;
+  integrationClient?: string;
+};
+
+const HEADER_VALUE = /^[\x21-\x7e]+$/;
+
+const readHeaderValue = (value: unknown): string | undefined => {
+  const trimmed = typeof value === 'string' ? value.trim() : undefined;
+  return trimmed && HEADER_VALUE.test(trimmed) ? trimmed : undefined;
 };
 
 export class HttpClient {
@@ -29,11 +37,13 @@ export class HttpClient {
   private readonly authHeader: string;
   private readonly timeoutMs: number;
   private readonly integrationHeader: string;
+  private readonly integrationClient: string | undefined;
 
   constructor(config: HttpClientConfig) {
     this.baseUrl = config.baseUrl.replace(/\/+$/, '');
     this.timeoutMs = config.timeoutMs;
     this.integrationHeader = config.integrationHeader ?? 'sdk-ts';
+    this.integrationClient = readHeaderValue(config.integrationClient);
 
     if (config.auth.type === 'basic') {
       this.authHeader = `Basic ${config.auth.token}`;
@@ -55,6 +65,9 @@ export class HttpClient {
           'Content-Type': 'application/json',
           Accept: 'application/json',
           'x-integration': this.integrationHeader,
+          ...(this.integrationClient && {
+            'x-integration-client': this.integrationClient,
+          }),
         },
         signal: controller.signal,
       };

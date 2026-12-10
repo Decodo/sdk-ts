@@ -104,11 +104,19 @@ export type IrSurface = {
   tools: IrSurfaceTool[];
 };
 
+export type IrHarness = {
+  name: string;
+  userAgentPrefixes?: string[];
+  clientInfoNames?: string[];
+  envVariables?: string[];
+};
+
 export type IrFlowSections = {
   operations: Record<string, IrOperation>;
   flows: Record<string, IrFlow>;
   surfaces: Record<string, IrSurface>;
   keyCheck?: IrKeyCheck;
+  harnesses?: IrHarness[];
 };
 
 export type RemoteIr = {
@@ -151,4 +159,5 @@ export type FlowSchema = DecodoSchema & {
   getFlow: (flow: string) => IrFlow | undefined;
   getSurface: (client: string) => IrSurface | undefined;
   getKeyCheck: () => IrKeyCheck | undefined;
+  getHarnesses?: () => IrHarness[];
 };
