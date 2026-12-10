@@ -27,8 +27,8 @@ export type HttpClientConfig = {
 
 const HEADER_VALUE = /^[\x21-\x7e]+$/;
 
-const readHeaderValue = (value: string | undefined): string | undefined => {
-  const trimmed = value?.trim();
+const readHeaderValue = (value: unknown): string | undefined => {
+  const trimmed = typeof value === 'string' ? value.trim() : undefined;
   return trimmed && HEADER_VALUE.test(trimmed) ? trimmed : undefined;
 };
 

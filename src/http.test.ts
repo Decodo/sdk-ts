@@ -82,6 +82,15 @@ describe('HttpClient integration client header', () => {
       );
     },
   );
+
+  it.each([42, true, { name: 'cursor' }, ['cursor'], null])(
+    'sends no x-integration-client for the non-string %j',
+    async (integrationClient) => {
+      expect(
+        await sentHeaders(integrationClient as unknown as string),
+      ).not.toHaveProperty('x-integration-client');
+    },
+  );
 });
 
 describe('HttpClient auth header', () => {
