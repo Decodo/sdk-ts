@@ -2,7 +2,7 @@
 
 import type { IrFlowSections } from '../schema/types.js';
 
-export const flowSectionsVersion = "2.12.0";
+export const flowSectionsVersion = "2.13.0";
 
 export const flowSections: IrFlowSections = {
   "operations": {
@@ -988,8 +988,8 @@ export const flowSections: IrFlowSections = {
             "limit": "Maximum number of URLs to return, 10 by default and at most 500",
             "sitemap": "Whether to use the sitemap alongside links found on pages, only the sitemap, or skip it",
             "domain_filter": "Which links to follow: the same domain, its subdomains too, or any domain",
-            "select_paths": "Only keep URLs whose path matches one of these patterns, e.g. ^/blog",
-            "exclude_paths": "Drop URLs whose path matches one of these patterns",
+            "select_paths": "Regular expressions, not globs, matched against the URL path. Only URLs matching one of them are kept, e.g. ^/blog/",
+            "exclude_paths": "Regular expressions, not globs, matched against the URL path. URLs matching one of them are dropped, e.g. ^/blog/tag/",
             "geo": "Geolocation of the desired request, expressed as a country name",
             "locale": "Locale of the desired request"
           }
@@ -1033,8 +1033,8 @@ export const flowSections: IrFlowSections = {
             "max_depth": "How many links deep to follow from the start URL",
             "sitemap": "Whether to use the sitemap alongside links found on pages, only the sitemap, or skip it",
             "domain_filter": "Which links to follow: the same domain, its subdomains too, or any domain",
-            "select_paths": "Only keep URLs whose path matches one of these patterns, e.g. ^/blog",
-            "exclude_paths": "Drop URLs whose path matches one of these patterns",
+            "select_paths": "Regular expressions, not globs, matched against the URL path. Only URLs matching one of them are kept, e.g. ^/blog/",
+            "exclude_paths": "Regular expressions, not globs, matched against the URL path. URLs matching one of them are dropped, e.g. ^/blog/tag/",
             "geo": "Geolocation of the desired request, expressed as a country name",
             "locale": "Locale of the desired request"
           }
@@ -2361,8 +2361,8 @@ export const flowSections: IrFlowSections = {
             "limit": "Maximum number of URLs to return, 10 by default and at most 500",
             "sitemap": "Whether to use the sitemap alongside links found on pages, only the sitemap, or skip it",
             "domain_filter": "Which links to follow: the same domain, its subdomains too, or any domain",
-            "select_paths": "Only keep URLs whose path matches one of these patterns, e.g. ^/blog",
-            "exclude_paths": "Drop URLs whose path matches one of these patterns",
+            "select_paths": "Regular expressions, not globs, matched against the URL path. Only URLs matching one of them are kept, e.g. ^/blog/",
+            "exclude_paths": "Regular expressions, not globs, matched against the URL path. URLs matching one of them are dropped, e.g. ^/blog/tag/",
             "geo": "Geolocation of the desired request, expressed as a country name",
             "locale": "Locale of the desired request"
           }
@@ -2406,8 +2406,8 @@ export const flowSections: IrFlowSections = {
             "max_depth": "How many links deep to follow from the start URL",
             "sitemap": "Whether to use the sitemap alongside links found on pages, only the sitemap, or skip it",
             "domain_filter": "Which links to follow: the same domain, its subdomains too, or any domain",
-            "select_paths": "Only keep URLs whose path matches one of these patterns, e.g. ^/blog",
-            "exclude_paths": "Drop URLs whose path matches one of these patterns",
+            "select_paths": "Regular expressions, not globs, matched against the URL path. Only URLs matching one of them are kept, e.g. ^/blog/",
+            "exclude_paths": "Regular expressions, not globs, matched against the URL path. URLs matching one of them are dropped, e.g. ^/blog/tag/",
             "geo": "Geolocation of the desired request, expressed as a country name",
             "locale": "Locale of the desired request"
           }
@@ -3734,8 +3734,8 @@ export const flowSections: IrFlowSections = {
             "limit": "Maximum number of URLs to return, 10 by default and at most 500",
             "sitemap": "Whether to use the sitemap alongside links found on pages, only the sitemap, or skip it",
             "domain_filter": "Which links to follow: the same domain, its subdomains too, or any domain",
-            "select_paths": "Only keep URLs whose path matches one of these patterns, e.g. ^/blog",
-            "exclude_paths": "Drop URLs whose path matches one of these patterns",
+            "select_paths": "Regular expressions, not globs, matched against the URL path. Only URLs matching one of them are kept, e.g. ^/blog/",
+            "exclude_paths": "Regular expressions, not globs, matched against the URL path. URLs matching one of them are dropped, e.g. ^/blog/tag/",
             "geo": "Geolocation of the desired request, expressed as a country name",
             "locale": "Locale of the desired request"
           }
@@ -3779,8 +3779,8 @@ export const flowSections: IrFlowSections = {
             "max_depth": "How many links deep to follow from the start URL",
             "sitemap": "Whether to use the sitemap alongside links found on pages, only the sitemap, or skip it",
             "domain_filter": "Which links to follow: the same domain, its subdomains too, or any domain",
-            "select_paths": "Only keep URLs whose path matches one of these patterns, e.g. ^/blog",
-            "exclude_paths": "Drop URLs whose path matches one of these patterns",
+            "select_paths": "Regular expressions, not globs, matched against the URL path. Only URLs matching one of them are kept, e.g. ^/blog/",
+            "exclude_paths": "Regular expressions, not globs, matched against the URL path. URLs matching one of them are dropped, e.g. ^/blog/tag/",
             "geo": "Geolocation of the desired request, expressed as a country name",
             "locale": "Locale of the desired request"
           }
@@ -4617,5 +4617,96 @@ export const flowSections: IrFlowSections = {
       "target": "universal",
       "url": "https://does-not-exist.decodo.com"
     }
-  }
+  },
+  "harnesses": [
+    {
+      "name": "claude",
+      "userAgentPrefixes": [
+        "Claude-User"
+      ],
+      "clientInfoNames": [
+        "claude-ai",
+        "Anthropic"
+      ]
+    },
+    {
+      "name": "claude-code",
+      "userAgentPrefixes": [
+        "claude-code/"
+      ],
+      "clientInfoNames": [
+        "claude-code"
+      ],
+      "envVariables": [
+        "CLAUDECODE"
+      ]
+    },
+    {
+      "name": "chatgpt",
+      "userAgentPrefixes": [
+        "openai-mcp/"
+      ],
+      "clientInfoNames": [
+        "openai-mcp"
+      ]
+    },
+    {
+      "name": "cursor",
+      "userAgentPrefixes": [
+        "Cursor/"
+      ],
+      "clientInfoNames": [
+        "cursor-vscode",
+        "Cursor"
+      ]
+    },
+    {
+      "name": "vscode",
+      "userAgentPrefixes": [
+        "Visual Studio Code/"
+      ],
+      "clientInfoNames": [
+        "Visual Studio Code"
+      ]
+    },
+    {
+      "name": "perplexity",
+      "userAgentPrefixes": [
+        "Perplexity-MCP/"
+      ]
+    },
+    {
+      "name": "codex",
+      "userAgentPrefixes": [
+        "codex-mcp-client/"
+      ],
+      "clientInfoNames": [
+        "codex-mcp-client"
+      ]
+    },
+    {
+      "name": "gemini-cli",
+      "clientInfoNames": [
+        "gemini-cli-mcp-client"
+      ]
+    },
+    {
+      "name": "antigravity",
+      "clientInfoNames": [
+        "antigravity-client"
+      ]
+    },
+    {
+      "name": "windsurf",
+      "clientInfoNames": [
+        "windsurf-client"
+      ]
+    },
+    {
+      "name": "opencode",
+      "userAgentPrefixes": [
+        "opencode/"
+      ]
+    }
+  ]
 };

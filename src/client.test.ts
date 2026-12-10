@@ -133,3 +133,76 @@ describe('DecodoClient transport selection', () => {
     ).toThrow(/apiKey must be a non-empty string/);
   });
 });
+
+describe('DecodoClient integration client header', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  const sentClientHeaders = async (
+    integrationClient?: string,
+  ): Promise<Array<[string, string | undefined]>> => {
+    const sent: Array<[string, string | undefined]> = [];
+
+    mockFetch((input, init) => {
+      const path = new URL(String(input)).pathname;
+      const headers = init?.headers as Record<string, string>;
+      sent.push([`${init?.method} ${path}`, headers['x-integration-client']]);
+      return jsonResponse({ crawl_id: 'crawl-1', status: 'completed' });
+    });
+
+    const { webScrapingApi } = new DecodoClient({
+      webScrapingApi: { apiKey: 'test-key', integrationClient },
+    });
+    await webScrapingApi.scrape(scrapeParams);
+    await webScrapingApi.scrapeAsync(scrapeParams);
+    await webScrapingApi.getStatus('task-1');
+    await webScrapingApi.search({ query: 'coffee' });
+    await webScrapingApi.map({ url: 'https://example.com' });
+    await webScrapingApi.startCrawl({ url: 'https://example.com' });
+    await webScrapingApi.getCrawlStatus('crawl-1');
+    await webScrapingApi.flows.call('search', { query: 'coffee' });
+
+    return sent;
+  };
+
+  const requests = [
+    'POST /v1/scrape',
+    'POST /v1/task',
+    'GET /v1/task/task-1',
+    'POST /v1/search',
+    'POST /v1/map',
+    'POST /v1/crawl',
+    'GET /v1/crawl/crawl-1/status',
+    'POST /v1/search',
+  ];
+
+  it('sends x-integration-client on scrape, task, search, map and crawl requests', async () => {
+    const sent = await sentClientHeaders('claude-code');
+
+    expect(sent).toEqual(requests.map((request) => [request, 'claude-code']));
+  });
+
+  it('sends no x-integration-client when the option is unset', async () => {
+    const sent = await sentClientHeaders();
+
+    expect(sent).toEqual(requests.map((request) => [request, undefined]));
+  });
+
+  it('sends the header for a token client too', async () => {
+    let header: string | undefined;
+
+    mockFetch((_input, init) => {
+      header = (init?.headers as Record<string, string>)['x-integration-client'];
+      return jsonResponse({ results: [] });
+    });
+
+    const client = new DecodoClient({
+      webScrapingApi: { token: 'test-token', integrationClient: 'cursor' },
+    });
+    await client.webScrapingApi.scrape(scrapeParams);
+
+    expect(header).toBe('cursor');
+  });
+});

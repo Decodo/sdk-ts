@@ -8,6 +8,7 @@ const flowSectionsOf = (ir: RemoteIr): IrFlowSections => ({
   flows: ir.flows ?? {},
   surfaces: ir.surfaces ?? {},
   ...(ir.keyCheck && { keyCheck: ir.keyCheck }),
+  harnesses: ir.harnesses ?? [],
 });
 
 export const generateFlowsFile = async (): Promise<void> => {
@@ -30,6 +31,6 @@ export const generateFlowsFile = async (): Promise<void> => {
 
   console.log(`Generated flows from IR ${ir.version}:`);
   console.log(
-    `  ${outPath} (${Object.keys(sections.flows).length} flows, ${Object.keys(sections.surfaces).length} surfaces)`,
+    `  ${outPath} (${Object.keys(sections.flows).length} flows, ${Object.keys(sections.surfaces).length} surfaces, ${ir.harnesses?.length ?? 0} harnesses)`,
   );
 };

@@ -18,6 +18,7 @@ type WebScrapingApiCredentials =
 
 export type WebScrapingApiConfig = WebScrapingApiCredentials & {
   integrationHeader?: string;
+  integrationClient?: string;
   baseUrl?: string;
 };
 
@@ -103,6 +104,7 @@ export class DecodoClient {
           auth,
           timeoutMs,
           integrationHeader: config.webScrapingApi.integrationHeader,
+          integrationClient: config.webScrapingApi.integrationClient,
         }),
         schema,
         routes,
