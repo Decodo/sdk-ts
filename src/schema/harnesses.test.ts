@@ -23,6 +23,7 @@ const table = [
     userAgentPrefixes: ['beta/'],
     clientInfoNames: ['beta-client'],
     envVariables: ['BETA_SESSION'],
+    envValues: { AGENT_NAME: ['beta', 'beta-cli'] },
   },
 ];
 
@@ -130,6 +131,65 @@ describe('detectHarness', () => {
     ).toBe('alpha');
   });
 
+  it.each(['beta', 'beta-cli', 'Beta', ' beta '])(
+    'matches an env variable by its listed value %j',
+    (value) => {
+      expect(
+        detectHarness({ env: { AGENT_NAME: value } }, schemaWith(table)),
+      ).toBe('beta');
+    },
+  );
+
+  it('matches the variable of an env value without regard to case', () => {
+    expect(
+      detectHarness({ env: { agent_name: 'beta' } }, schemaWith(table)),
+    ).toBe('beta');
+  });
+
+  it.each(['alpha', 'beta-2', '', undefined])(
+    'returns nothing for the unlisted env value %j',
+    (value) => {
+      expect(
+        detectHarness({ env: { AGENT_NAME: value } }, schemaWith(table)),
+      ).toBeUndefined();
+    },
+  );
+
+  it('prefers the user agent and the clientInfo name to a listed env value', () => {
+    expect(
+      detectHarness(
+        { userAgent: 'Alpha-Agent', env: { AGENT_NAME: 'beta' } },
+        schemaWith(table),
+      ),
+    ).toBe('alpha');
+    expect(
+      detectHarness(
+        { clientInfoName: 'alpha-client', env: { AGENT_NAME: 'beta' } },
+        schemaWith(table),
+      ),
+    ).toBe('alpha');
+  });
+
+  it('prefers a listed env value to a set env variable', () => {
+    const extended = [{ name: 'gamma', envVariables: ['GAMMA'] }, ...table];
+
+    expect(
+      detectHarness(
+        { env: { GAMMA: '1', AGENT_NAME: 'beta' } },
+        schemaWith(extended),
+      ),
+    ).toBe('beta');
+  });
+
+  it('falls back to a set env variable when the env value is unlisted', () => {
+    expect(
+      detectHarness(
+        { env: { BETA_SESSION: '1', AGENT_NAME: 'someone-else' } },
+        schemaWith(table),
+      ),
+    ).toBe('beta');
+  });
+
   it('picks up a harness added to the table with no code change', () => {
     const extended = [...table, { name: 'gamma', envVariables: ['GAMMA'] }];
 
@@ -168,6 +228,25 @@ describe('detectHarness', () => {
     expect(detectHarness({ userAgent: 'x/1' }, schema)).toBeUndefined();
     expect(detectHarness({ userAgent: 'beta/1' }, schema)).toBe('beta');
   });
+
+  it.each([
+    ['a list', ['x']],
+    ['a string for one variable', { AGENT_NAME: 'x' }],
+    ['an empty value', { AGENT_NAME: [''] }],
+    ['null', null],
+  ])(
+    'ignores env values that are %s and keeps the other markers',
+    (_label, envValues) => {
+      const entry = { name: 'x', userAgentPrefixes: ['x/'], envValues };
+      const schema = schemaWith([entry, ...table]);
+
+      expect(detectHarness({ userAgent: 'x/1' }, schema)).toBe('x');
+      expect(detectHarness({ env: { AGENT_NAME: 'x' } }, schema)).toBeUndefined();
+      expect(detectHarness({ env: { AGENT_NAME: 'beta' } }, schema)).toBe(
+        'beta',
+      );
+    },
+  );
 
   it('returns nothing when the schema throws', () => {
     const throwing = {
