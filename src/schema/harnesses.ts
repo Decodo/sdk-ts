@@ -6,7 +6,7 @@ export type HarnessSignals = {
   env?: Record<string, string | undefined>;
 };
 
-type MarkerField = Exclude<keyof IrHarness, 'name'>;
+type MarkerField = Exclude<keyof IrHarness, 'name' | 'envValues'>;
 
 const MARKER_FIELDS = [
   'userAgentPrefixes',
@@ -20,6 +20,12 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const isText = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0;
 
+const isTextList = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every(isText);
+
+const isEnvValues = (value: unknown): value is Record<string, string[]> =>
+  isRecord(value) && Object.values(value).every(isTextList);
+
 const readHarness = (entry: unknown): IrHarness | undefined => {
   if (!isRecord(entry) || !isText(entry.name)) {
     return undefined;
@@ -32,10 +38,14 @@ const readHarness = (entry: unknown): IrHarness | undefined => {
     if (markers === undefined) {
       continue;
     }
-    if (!Array.isArray(markers) || !markers.every(isText)) {
+    if (!isTextList(markers)) {
       return undefined;
     }
     harness[field] = markers;
+  }
+
+  if (isEnvValues(entry.envValues)) {
+    harness.envValues = entry.envValues;
   }
 
   return harness;
@@ -59,11 +69,14 @@ const harnessesOf = (schema: DecodoSchema): IrHarness[] => {
   }
 };
 
-const setVariablesOf = (env: HarnessSignals['env']): Set<string> =>
-  new Set(
+const valueByVariableOf = (env: HarnessSignals['env']): Map<string, string> =>
+  new Map(
     Object.entries(isRecord(env) ? env : {})
-      .filter(([, value]) => isText(value))
-      .map(([variable]) => variable.toLowerCase()),
+      .filter((entry): entry is [string, string] => isText(entry[1]))
+      .map(([variable, value]) => [
+        variable.toLowerCase(),
+        value.trim().toLowerCase(),
+      ]),
   );
 
 export const detectHarness = (
@@ -77,7 +90,7 @@ export const detectHarness = (
   const clientInfoName = isText(signals.clientInfoName)
     ? signals.clientInfoName.toLowerCase()
     : undefined;
-  const setVariables = setVariablesOf(signals.env);
+  const valueByVariable = valueByVariableOf(signals.env);
 
   const matchers: Array<(harness: IrHarness) => boolean | undefined> = [
     (harness) =>
@@ -91,8 +104,16 @@ export const detectHarness = (
         (name) => name.toLowerCase() === clientInfoName,
       ),
     (harness) =>
+      Object.entries(harness.envValues ?? {}).some(([variable, values]) => {
+        const value = valueByVariable.get(variable.toLowerCase());
+        return (
+          value !== undefined &&
+          values.some((listed) => listed.toLowerCase() === value)
+        );
+      }),
+    (harness) =>
       harness.envVariables?.some((variable) =>
-        setVariables.has(variable.toLowerCase()),
+        valueByVariable.has(variable.toLowerCase()),
       ),
   ];
 

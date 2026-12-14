@@ -1,3 +1,4 @@
 build/
 node_modules/
 inputs/decodo.ir.json
+.claude/

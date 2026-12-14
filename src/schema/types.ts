@@ -109,6 +109,7 @@ export type IrHarness = {
   userAgentPrefixes?: string[];
   clientInfoNames?: string[];
   envVariables?: string[];
+  envValues?: Record<string, string[]>;
 };
 
 export type IrFlowSections = {

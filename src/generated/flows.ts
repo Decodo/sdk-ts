@@ -2,7 +2,7 @@
 
 import type { IrFlowSections } from '../schema/types.js';
 
-export const flowSectionsVersion = "2.13.0";
+export const flowSectionsVersion = "2.14.0";
 
 export const flowSections: IrFlowSections = {
   "operations": {
@@ -4638,8 +4638,15 @@ export const flowSections: IrFlowSections = {
         "claude-code"
       ],
       "envVariables": [
-        "CLAUDECODE"
-      ]
+        "CLAUDECODE",
+        "CLAUDE_CODE"
+      ],
+      "envValues": {
+        "AI_AGENT": [
+          "claude",
+          "claude-code"
+        ]
+      }
     },
     {
       "name": "chatgpt",
@@ -4658,12 +4665,22 @@ export const flowSections: IrFlowSections = {
       "clientInfoNames": [
         "cursor-vscode",
         "Cursor"
-      ]
+      ],
+      "envVariables": [
+        "CURSOR_AGENT"
+      ],
+      "envValues": {
+        "AI_AGENT": [
+          "cursor",
+          "cursor-cli"
+        ]
+      }
     },
     {
       "name": "vscode",
       "userAgentPrefixes": [
-        "Visual Studio Code/"
+        "Visual Studio Code/",
+        "vscode-agent-host/"
       ],
       "clientInfoNames": [
         "Visual Studio Code"
@@ -4682,19 +4699,45 @@ export const flowSections: IrFlowSections = {
       ],
       "clientInfoNames": [
         "codex-mcp-client"
-      ]
+      ],
+      "envVariables": [
+        "CODEX_SANDBOX",
+        "CODEX_THREAD_ID"
+      ],
+      "envValues": {
+        "AI_AGENT": [
+          "codex"
+        ]
+      }
     },
     {
       "name": "gemini-cli",
       "clientInfoNames": [
         "gemini-cli-mcp-client"
-      ]
+      ],
+      "envVariables": [
+        "GEMINI_CLI"
+      ],
+      "envValues": {
+        "AI_AGENT": [
+          "gemini",
+          "gemini-cli"
+        ]
+      }
     },
     {
       "name": "antigravity",
       "clientInfoNames": [
         "antigravity-client"
-      ]
+      ],
+      "envVariables": [
+        "ANTIGRAVITY_AGENT"
+      ],
+      "envValues": {
+        "AI_AGENT": [
+          "antigravity"
+        ]
+      }
     },
     {
       "name": "windsurf",
@@ -4706,6 +4749,43 @@ export const flowSections: IrFlowSections = {
       "name": "opencode",
       "userAgentPrefixes": [
         "opencode/"
+      ],
+      "envVariables": [
+        "OPENCODE"
+      ],
+      "envValues": {
+        "AI_AGENT": [
+          "opencode"
+        ]
+      }
+    },
+    {
+      "name": "workbuddy",
+      "userAgentPrefixes": [
+        "WorkBuddy/"
+      ]
+    },
+    {
+      "name": "grok-cli",
+      "userAgentPrefixes": [
+        "grok-cli/"
+      ]
+    },
+    {
+      "name": "devin",
+      "userAgentPrefixes": [
+        "Devin-CLI/"
+      ],
+      "envValues": {
+        "AI_AGENT": [
+          "devin"
+        ]
+      }
+    },
+    {
+      "name": "mistral-vibe",
+      "userAgentPrefixes": [
+        "MistralAI-VibeDesktop/"
       ]
     }
   ]
