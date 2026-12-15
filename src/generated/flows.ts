@@ -2,7 +2,7 @@
 
 import type { IrFlowSections } from '../schema/types.js';
 
-export const flowSectionsVersion = "2.14.0";
+export const flowSectionsVersion = "2.15.2";
 
 export const flowSections: IrFlowSections = {
   "operations": {
@@ -865,11 +865,14 @@ export const flowSections: IrFlowSections = {
       ]
     },
     "mcp": {
+      "instructions": {
+        "web": "Decodo fetches web pages and structured web data. When scraping:\n\n1. Prefer a site-specific tool (amazon_product, walmart_product, youtube_metadata, ...) over scrape_as_markdown when your tool list has one for the site.\n2. App-like sites (shops, marketplaces, review and social sites): call scrape_as_markdown with headless: 'html' from the start.\n3. Anything else: start without headless, and retry once with headless: 'html' if the scrape failed: the page is empty, under ~200 visible characters, raw HTML, a block page or CAPTCHA, or a 613 failure.\n4. If headless: 'html' alone still fails, add geo: the site's own country for a country domain (.pl, .de, .co.uk), otherwise 'United States'. A country domain can have geo from the first call. Do not add geo to a call that already works.\n5. If it still fails, retry the same call once more after a few seconds. Do not switch proxy settings.\n6. Check the content, not just that the call returned. A block page, CAPTCHA or empty page is a failed scrape even when the call succeeds: never use it as data. If the retries do not fix it, report the page as unreadable, and tell the user what fixed it when a retry worked."
+      },
       "tools": [
         {
           "name": "scrape_as_markdown",
           "title": "Scrape as Markdown",
-          "description": "Fetch any public web page through the Decodo Web Data API (`universal` target) and return its content as Markdown. Use it to read a specific URL when no site-specific tool fits; very long pages are truncated, and `tokenLimit` sets a lower cap. Docs: https://help.decodo.com/docs/web-data-api-markdown-response",
+          "description": "Fetch any public web page through the Decodo Web Data API (`universal` target) and return its content as Markdown. Use it to read a specific URL when no site-specific tool fits; very long pages are truncated, and `tokenLimit` sets a lower cap. Set `headless` to 'html' from the start for app-like sites (shops, marketplaces, review and social sites). For anything else, start without it and retry once with it when the result is empty, under ~200 characters, raw HTML, or failed. Add `geo` only for a country domain (.pl, .de, .co.uk) or when JavaScript rendering alone still fails. Docs: https://help.decodo.com/docs/web-data-api-markdown-response",
           "group": "web",
           "flow": "scrape",
           "target": "universal",
@@ -894,7 +897,7 @@ export const flowSections: IrFlowSections = {
             "url": "URL to scrape",
             "geo": "Geolocation of the desired request, expressed as a country name",
             "locale": "Locale of the desired request",
-            "headless": "Set to 'html' to open the page in a headless browser; leave it out otherwise"
+            "headless": "Set to 'html' to render JavaScript in a headless browser: from the start for app-like sites, or on a retry when the page came back empty, under ~200 characters, raw HTML or failed"
           },
           "result": {
             "failures": [
@@ -910,10 +913,16 @@ export const flowSections: IrFlowSections = {
                 "retryable": false
               }
             ],
-            "from": "results.0.content"
+            "from": "results.0.content",
+            "hints": {
+              "613": "Retry in this order, one step per call, and stop at the first step that returns the real page: 1) headless: 'html' (skip this step if the failed call already had it). 2) headless: 'html' plus geo: the site's own country for a country domain (.pl, .de, .co.uk), otherwise 'United States' (skip this step if the failed call already had geo). 3) The same call as step 2 once more after a few seconds. If step 3 also fails, report the page as unreadable instead of using it.",
+              "empty_response": "Retry in this order, one step per call, and stop at the first step that returns the real page: 1) headless: 'html' (skip this step if the failed call already had it). 2) headless: 'html' plus geo: the site's own country for a country domain (.pl, .de, .co.uk), otherwise 'United States' (skip this step if the failed call already had geo). 3) The same call as step 2 once more after a few seconds. If step 3 also fails, report the page as unreadable instead of using it.",
+              "unrendered": "Retry in this order, one step per call, and stop at the first step that returns the real page: 1) headless: 'html' (skip this step if the failed call already had it). 2) headless: 'html' plus geo: the site's own country for a country domain (.pl, .de, .co.uk), otherwise 'United States' (skip this step if the failed call already had geo). 3) The same call as step 2 once more after a few seconds. If step 3 also fails, report the page as unreadable instead of using it."
+            }
           },
           "limits": {
-            "maxTextChars": 45000
+            "maxTextChars": 45000,
+            "minTextChars": 200
           }
         },
         {
@@ -2238,11 +2247,14 @@ export const flowSections: IrFlowSections = {
       ]
     },
     "mcp-docker": {
+      "instructions": {
+        "web": "Decodo fetches web pages and structured web data. When scraping:\n\n1. Prefer a site-specific tool (amazon_product, walmart_product, youtube_metadata, ...) over scrape_as_markdown when your tool list has one for the site.\n2. App-like sites (shops, marketplaces, review and social sites): call scrape_as_markdown with headless: 'html' from the start.\n3. Anything else: start without headless, and retry once with headless: 'html' if the scrape failed: the page is empty, under ~200 visible characters, raw HTML, a block page or CAPTCHA, or a 613 failure.\n4. If headless: 'html' alone still fails, add geo: the site's own country for a country domain (.pl, .de, .co.uk), otherwise 'United States'. A country domain can have geo from the first call. Do not add geo to a call that already works.\n5. If it still fails, retry the same call once more after a few seconds. Do not switch proxy settings.\n6. Check the content, not just that the call returned. A block page, CAPTCHA or empty page is a failed scrape even when the call succeeds: never use it as data. If the retries do not fix it, report the page as unreadable, and tell the user what fixed it when a retry worked."
+      },
       "tools": [
         {
           "name": "scrape_as_markdown",
           "title": "Scrape as Markdown",
-          "description": "Fetch any public web page through the Decodo Web Data API (`universal` target) and return its content as Markdown. Use it to read a specific URL when no site-specific tool fits; very long pages are truncated, and `tokenLimit` sets a lower cap. Docs: https://help.decodo.com/docs/web-data-api-markdown-response",
+          "description": "Fetch any public web page through the Decodo Web Data API (`universal` target) and return its content as Markdown. Use it to read a specific URL when no site-specific tool fits; very long pages are truncated, and `tokenLimit` sets a lower cap. Set `headless` to 'html' from the start for app-like sites (shops, marketplaces, review and social sites). For anything else, start without it and retry once with it when the result is empty, under ~200 characters, raw HTML, or failed. Add `geo` only for a country domain (.pl, .de, .co.uk) or when JavaScript rendering alone still fails. Docs: https://help.decodo.com/docs/web-data-api-markdown-response",
           "group": "web",
           "flow": "scrape",
           "target": "universal",
@@ -2267,7 +2279,7 @@ export const flowSections: IrFlowSections = {
             "url": "URL to scrape",
             "geo": "Geolocation of the desired request, expressed as a country name",
             "locale": "Locale of the desired request",
-            "headless": "Set to 'html' to open the page in a headless browser; leave it out otherwise"
+            "headless": "Set to 'html' to render JavaScript in a headless browser: from the start for app-like sites, or on a retry when the page came back empty, under ~200 characters, raw HTML or failed"
           },
           "result": {
             "failures": [
@@ -2283,10 +2295,16 @@ export const flowSections: IrFlowSections = {
                 "retryable": false
               }
             ],
-            "from": "results.0.content"
+            "from": "results.0.content",
+            "hints": {
+              "613": "Retry in this order, one step per call, and stop at the first step that returns the real page: 1) headless: 'html' (skip this step if the failed call already had it). 2) headless: 'html' plus geo: the site's own country for a country domain (.pl, .de, .co.uk), otherwise 'United States' (skip this step if the failed call already had geo). 3) The same call as step 2 once more after a few seconds. If step 3 also fails, report the page as unreadable instead of using it.",
+              "empty_response": "Retry in this order, one step per call, and stop at the first step that returns the real page: 1) headless: 'html' (skip this step if the failed call already had it). 2) headless: 'html' plus geo: the site's own country for a country domain (.pl, .de, .co.uk), otherwise 'United States' (skip this step if the failed call already had geo). 3) The same call as step 2 once more after a few seconds. If step 3 also fails, report the page as unreadable instead of using it.",
+              "unrendered": "Retry in this order, one step per call, and stop at the first step that returns the real page: 1) headless: 'html' (skip this step if the failed call already had it). 2) headless: 'html' plus geo: the site's own country for a country domain (.pl, .de, .co.uk), otherwise 'United States' (skip this step if the failed call already had geo). 3) The same call as step 2 once more after a few seconds. If step 3 also fails, report the page as unreadable instead of using it."
+            }
           },
           "limits": {
-            "maxTextChars": 45000
+            "maxTextChars": 45000,
+            "minTextChars": 200
           }
         },
         {
@@ -3611,11 +3629,14 @@ export const flowSections: IrFlowSections = {
       ]
     },
     "mcp-hosted": {
+      "instructions": {
+        "web": "Decodo fetches web pages and structured web data. When scraping:\n\n1. Prefer a site-specific tool (amazon_product, walmart_product, youtube_metadata, ...) over scrape_as_markdown when your tool list has one for the site.\n2. App-like sites (shops, marketplaces, review and social sites): call scrape_as_markdown with headless: 'html' from the start.\n3. Anything else: start without headless, and retry once with headless: 'html' if the scrape failed: the page is empty, under ~200 visible characters, raw HTML, a block page or CAPTCHA, or a 613 failure.\n4. If headless: 'html' alone still fails, add geo: the site's own country for a country domain (.pl, .de, .co.uk), otherwise 'United States'. A country domain can have geo from the first call. Do not add geo to a call that already works.\n5. If it still fails, retry the same call once more after a few seconds. Do not switch proxy settings.\n6. Check the content, not just that the call returned. A block page, CAPTCHA or empty page is a failed scrape even when the call succeeds: never use it as data. If the retries do not fix it, report the page as unreadable, and tell the user what fixed it when a retry worked."
+      },
       "tools": [
         {
           "name": "scrape_as_markdown",
           "title": "Scrape as Markdown",
-          "description": "Fetch any public web page through the Decodo Web Data API (`universal` target) and return its content as Markdown. Use it to read a specific URL when no site-specific tool fits; very long pages are truncated, and `tokenLimit` sets a lower cap. Docs: https://help.decodo.com/docs/web-data-api-markdown-response",
+          "description": "Fetch any public web page through the Decodo Web Data API (`universal` target) and return its content as Markdown. Use it to read a specific URL when no site-specific tool fits; very long pages are truncated, and `tokenLimit` sets a lower cap. Set `headless` to 'html' from the start for app-like sites (shops, marketplaces, review and social sites). For anything else, start without it and retry once with it when the result is empty, under ~200 characters, raw HTML, or failed. Add `geo` only for a country domain (.pl, .de, .co.uk) or when JavaScript rendering alone still fails. Docs: https://help.decodo.com/docs/web-data-api-markdown-response",
           "group": "web",
           "flow": "scrape",
           "target": "universal",
@@ -3640,7 +3661,7 @@ export const flowSections: IrFlowSections = {
             "url": "URL to scrape",
             "geo": "Geolocation of the desired request, expressed as a country name",
             "locale": "Locale of the desired request",
-            "headless": "Set to 'html' to open the page in a headless browser; leave it out otherwise"
+            "headless": "Set to 'html' to render JavaScript in a headless browser: from the start for app-like sites, or on a retry when the page came back empty, under ~200 characters, raw HTML or failed"
           },
           "result": {
             "failures": [
@@ -3656,10 +3677,16 @@ export const flowSections: IrFlowSections = {
                 "retryable": false
               }
             ],
-            "from": "results.0.content"
+            "from": "results.0.content",
+            "hints": {
+              "613": "Retry in this order, one step per call, and stop at the first step that returns the real page: 1) headless: 'html' (skip this step if the failed call already had it). 2) headless: 'html' plus geo: the site's own country for a country domain (.pl, .de, .co.uk), otherwise 'United States' (skip this step if the failed call already had geo). 3) The same call as step 2 once more after a few seconds. If step 3 also fails, report the page as unreadable instead of using it.",
+              "empty_response": "Retry in this order, one step per call, and stop at the first step that returns the real page: 1) headless: 'html' (skip this step if the failed call already had it). 2) headless: 'html' plus geo: the site's own country for a country domain (.pl, .de, .co.uk), otherwise 'United States' (skip this step if the failed call already had geo). 3) The same call as step 2 once more after a few seconds. If step 3 also fails, report the page as unreadable instead of using it.",
+              "unrendered": "Retry in this order, one step per call, and stop at the first step that returns the real page: 1) headless: 'html' (skip this step if the failed call already had it). 2) headless: 'html' plus geo: the site's own country for a country domain (.pl, .de, .co.uk), otherwise 'United States' (skip this step if the failed call already had geo). 3) The same call as step 2 once more after a few seconds. If step 3 also fails, report the page as unreadable instead of using it."
+            }
           },
           "limits": {
-            "maxTextChars": 45000
+            "maxTextChars": 45000,
+            "minTextChars": 200
           }
         },
         {
