@@ -33,9 +33,9 @@ describe('limitLists', () => {
   const rule = { lists: ['organic', 'search_results'] };
 
   it('cuts whichever of the named lists the result carries and leaves the rest', () => {
-    expect(limitLists(rule, { search_results: [1, 2, 3], top_stories: [4, 5], status: 'done' }, 2)).toEqual({
+    expect(limitLists(rule, { search_results: [1, 2, 3], related_searches: [4, 5], status: 'done' }, 2)).toEqual({
       search_results: [1, 2],
-      top_stories: [4, 5],
+      related_searches: [4, 5],
       status: 'done',
     });
     expect(limitLists(rule, { organic: [1, 2, 3] }, 1)).toEqual({ organic: [1] });

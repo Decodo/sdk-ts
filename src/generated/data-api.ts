@@ -63,6 +63,9 @@ export type RunSearchResponse =
        */
       organic?: {
         link?: string;
+        /**
+         * Sent only with the legacy organic response, never with search_results.
+         */
         original_link?: string;
         title?: string;
         /**
@@ -73,6 +76,9 @@ export type RunSearchResponse =
          * Every snippet for the result. Sent only for a key with a search credential.
          */
         outline?: string[];
+        /**
+         * Sent only with the legacy organic response, never with search_results.
+         */
         extensions?: unknown[];
         rank?: number;
         [k: string]: unknown;
@@ -82,6 +88,9 @@ export type RunSearchResponse =
        */
       search_results?: {
         link?: string;
+        /**
+         * Sent only with the legacy organic response, never with search_results.
+         */
         original_link?: string;
         title?: string;
         /**
@@ -92,12 +101,15 @@ export type RunSearchResponse =
          * Every snippet for the result. Sent only for a key with a search credential.
          */
         outline?: string[];
+        /**
+         * Sent only with the legacy organic response, never with search_results.
+         */
         extensions?: unknown[];
         rank?: number;
         [k: string]: unknown;
       }[];
       /**
-       * An array on the wire, empty when the query has no news; scraper-api's own type calls it an object.
+       * Sent only with the legacy organic response, never with search_results. An array on the wire, empty when the query has no news; scraper-api's own type calls it an object.
        */
       top_stories?: {
         title?: string;
@@ -112,6 +124,9 @@ export type RunSearchResponse =
       }[];
       people_also_ask?: {
         question: string;
+        /**
+         * Sent only with the legacy organic response, never with search_results.
+         */
         link?: string;
         /**
          * Title of the answer, when there is one. Sent only for a key with a search credential.
@@ -126,13 +141,13 @@ export type RunSearchResponse =
       related_searches?: {
         query?: string;
         /**
-         * An empty string for a key with a search credential.
+         * Sent only with the legacy organic response, never with search_results.
          */
         link?: string;
         [k: string]: unknown;
       }[];
       /**
-       * Observed empty; populated shape not seen.
+       * Sent only with the legacy organic response, never with search_results. Observed empty; populated shape not seen.
        */
       answer_box?: {
         [k: string]: unknown;
@@ -411,7 +426,7 @@ export interface GetCrawlStatusResponse {
    */
   sitemaps: number;
   /**
-   * Scrape requests the vendor accepted for this crawl, the billed work. Counts pages, JavaScript retries and sitemap fetches; not results reads.
+   * Scrape requests the vendor accepted for this crawl, the billed work. Counts pages, JavaScript retries, and robots.txt and sitemap fetches; not results reads.
    */
   requests: number;
 }
