@@ -18,6 +18,15 @@ describe('BundledSchema.shared', () => {
     expect(meta?.parameters).toContain('query');
   });
 
+  it('marks bing_ai_mode as async only and leaves real-time targets unmarked', () => {
+    expect(schema.listTargets()).toContain(Target.BingAiMode);
+    expect(schema.getTargetMeta(Target.BingAiMode)).toMatchObject({
+      async_only: true,
+      parameters: ['prompt', 'parse', 'geo', 'callback_url'],
+    });
+    expect(schema.getTargetMeta(Target.Gemini)?.async_only).toBeUndefined();
+  });
+
   it('validates request payloads for a known target', () => {
     const requestSchema = schema.getRequestSchema(Target.GoogleSearch);
 

@@ -15,6 +15,7 @@ export const buildTargetMeta = (
     meta.set(targetKey, {
       group: target.group,
       response_format: target.response_format,
+      ...(target.async_only && { async_only: true }),
       parameters: getTargetParameterKeys(target.parameter_schema),
     });
   }

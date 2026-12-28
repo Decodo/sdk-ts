@@ -420,9 +420,19 @@ console.log(meta.status); // 'pending' | 'done' | 'faulted'
 const results = await client.webScrapingApi.getResults(task.id);
 ```
 
+Some targets are async only: the API refuses them on `scrape()` with a 400, so create them with `scrapeAsync()` or `scrapeBatch()`. `Target.BingAiMode` is one of them, and `targetMeta[target].async_only` is `true` for each:
+
+```typescript
+const task = await client.webScrapingApi.scrapeAsync({
+  target: Target.BingAiMode,
+  prompt: 'What are the top three dog breeds?',
+  parse: true,
+});
+```
+
 ### Batch scrape
 
-Send multiple queries or URLs in a single request:
+Send multiple queries, URLs or prompts in a single request:
 
 ```typescript
 const batch = await client.webScrapingApi.scrapeBatch({
@@ -434,6 +444,16 @@ const batch = await client.webScrapingApi.scrapeBatch({
 const coffeeTaskId = batch.queries[0].id;
 
 await client.webScrapingApi.getResults(coffeeTaskId);
+```
+
+`url`, `query` and `prompt` take a list in a batch, and each value becomes its own task. A prompt target such as `Target.BingAiMode` takes its prompts the same way:
+
+```typescript
+const batch = await client.webScrapingApi.scrapeBatch({
+  target: Target.BingAiMode,
+  prompt: ['What is the capital of Lithuania?', 'Who wrote Dune?'],
+  parse: true,
+});
 ```
 
 ### Search
@@ -580,11 +600,12 @@ Each target accepts one primary input parameter (`url`, `query`, `product_id`, o
 
 ### AI tools
 
-| Target                | Description                      | Example                                                                        |
-| --------------------- | -------------------------------- | ------------------------------------------------------------------------------ |
-| `Target.Chatgpt`      | ChatGPT response for a prompt    | `{ target: Target.Chatgpt, prompt: "What are the top three dog breeds?" }`     |
-| `Target.Gemini`       | Gemini response for a prompt     | `{ target: Target.Gemini, prompt: "What are the top three dog breeds?" }`      |
-| `Target.GoogleAiMode` | Google AI Mode response          | `{ target: Target.GoogleAiMode, query: "What are the top three dog breeds?" }` |
+| Target                | Description                                                             | Example                                                                        |
+| --------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `Target.Chatgpt`      | ChatGPT response for a prompt                                           | `{ target: Target.Chatgpt, prompt: "What are the top three dog breeds?" }`     |
+| `Target.Gemini`       | Gemini response for a prompt                                            | `{ target: Target.Gemini, prompt: "What are the top three dog breeds?" }`      |
+| `Target.BingAiMode`   | Bing AI Mode response for a prompt (async only, use `scrapeAsync(...)`) | `{ target: Target.BingAiMode, prompt: "What are the top three dog breeds?" }`  |
+| `Target.GoogleAiMode` | Google AI Mode response                                                 | `{ target: Target.GoogleAiMode, query: "What are the top three dog breeds?" }` |
 
 ### Universal scraping
 

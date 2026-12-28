@@ -28,4 +28,29 @@ describe('buildTargetMeta', () => {
       parameters: ['query', 'parse'],
     });
   });
+
+  it('marks a target the IR flags as async only', () => {
+    const targets: Record<string, IrTarget> = {
+      bing_ai_mode: {
+        group: 'AI Tools',
+        response_format: 'json',
+        async_only: true,
+        parameter_schema: {
+          type: 'object',
+          properties: {
+            target: { type: 'string', const: 'bing_ai_mode' },
+            prompt: { type: 'string' },
+          },
+          required: ['target'],
+        },
+      },
+    };
+
+    expect(buildTargetMeta(targets).get('bing_ai_mode')).toEqual({
+      group: 'AI Tools',
+      response_format: 'json',
+      async_only: true,
+      parameters: ['prompt'],
+    });
+  });
 });

@@ -13,6 +13,8 @@ import {
 } from './shared.js';
 import { WebScrapingApiIR } from './types';
 
+const BATCH_LIST_FIELDS = ['url', 'query', 'prompt'];
+
 const getTargetParameterKeys = (
   parameterSchema: WebScrapingApiIR['targets'][string]['parameter_schema'],
 ): string[] => {
@@ -74,9 +76,15 @@ const getTargetsFileContents = async (
   lines.push('}[TargetString];');
   lines.push('');
 
+  const batchLists = BATCH_LIST_FIELDS.map(
+    (field) => `${field}?: string[]`,
+  ).join('; ');
+  const batchSingles = BATCH_LIST_FIELDS.map((field) =>
+    JSON.stringify(field),
+  ).join(' | ');
   lines.push('export type BatchRequest = {');
   lines.push(
-    '  [T in TargetString]: { target: T; url?: string[]; query?: string[] } & Omit<TargetParamsMap[T], "url" | "query">;',
+    `  [T in TargetString]: { target: T; ${batchLists} } & Omit<TargetParamsMap[T], ${batchSingles}>;`,
   );
   lines.push('}[TargetString];');
   lines.push('');
@@ -84,6 +92,7 @@ const getTargetsFileContents = async (
   lines.push('export type TargetMeta = {');
   lines.push('  group: string;');
   lines.push('  response_format: string;');
+  lines.push('  async_only?: boolean;');
   lines.push('  parameters: string[];');
   lines.push('};');
   lines.push('');
@@ -94,6 +103,9 @@ const getTargetsFileContents = async (
     lines.push(
       `    response_format: ${JSON.stringify(target.response_format)},`,
     );
+    if (target.async_only) {
+      lines.push('    async_only: true,');
+    }
     lines.push(
       `    parameters: [${getTargetParameterKeys(target.parameter_schema)
         .map((p) => JSON.stringify(p))
