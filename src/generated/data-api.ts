@@ -411,7 +411,7 @@ export interface GetCrawlStatusResponse {
    */
   sitemaps: number;
   /**
-   * Scrape requests the vendor accepted for this crawl, the billed work. Counts pages, JavaScript retries and sitemap fetches; not results reads.
+   * Scrape requests the vendor accepted for this crawl, the billed work. Counts pages, JavaScript retries, and robots.txt and sitemap fetches; not results reads.
    */
   requests: number;
 }

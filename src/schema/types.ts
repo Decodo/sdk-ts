@@ -11,6 +11,7 @@ export type RemoteSchemaLoadOptions = {
 export type IrTarget = {
   group: string;
   response_format: string;
+  async_only?: boolean;
   parameter_schema: JSONSchema4;
 };
 
@@ -70,11 +71,13 @@ export type IrResult = {
   omit?: string[];
   required?: string[];
   lists?: string[];
+  hints?: Record<string, string>;
 };
 
 export type IrSurfaceLimits = {
   maxResultChars?: number;
   maxTextChars?: number;
+  minTextChars?: number;
   maxItems?: number;
   maxListValues?: number;
   waitSeconds?: number;
@@ -101,6 +104,7 @@ export type IrSurfaceTool = {
 };
 
 export type IrSurface = {
+  instructions?: Record<string, string>;
   tools: IrSurfaceTool[];
 };
 

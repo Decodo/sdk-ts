@@ -27,6 +27,7 @@ export enum Target {
   Universal = 'universal',
   Chatgpt = 'chatgpt',
   Gemini = 'gemini',
+  BingAiMode = 'bing_ai_mode',
   Bbb = 'bbb',
   Autotrader = 'autotrader',
   Mobile = 'mobile',
@@ -45,7 +46,7 @@ export enum Target {
 /** API discriminator string literals (same values as {@link Target}). */
 export type TargetString = (typeof Target)[keyof typeof Target];
 
-export const targets = [Target.GoogleSearch, Target.GoogleTravelHotels, Target.Google, Target.GoogleAiMode, Target.GoogleAds, Target.GoogleLens, Target.BingSearch, Target.Bing, Target.AmazonProduct, Target.AmazonPricing, Target.AmazonSearch, Target.AmazonSellers, Target.AmazonBestsellers, Target.Amazon, Target.WalmartProduct, Target.WalmartSearch, Target.Walmart, Target.TargetProduct, Target.TargetSearch, Target.Target, Target.Universal, Target.Chatgpt, Target.Gemini, Target.Bbb, Target.Autotrader, Target.Mobile, Target.Airbnb, Target.AppleAppStore, Target.TiktokPost, Target.TiktokShopSearch, Target.TiktokShopProduct, Target.Tiktok, Target.YoutubeMetadata, Target.YoutubeSearch, Target.YoutubeSubtitles, Target.YoutubeChannel] as const;
+export const targets = [Target.GoogleSearch, Target.GoogleTravelHotels, Target.Google, Target.GoogleAiMode, Target.GoogleAds, Target.GoogleLens, Target.BingSearch, Target.Bing, Target.AmazonProduct, Target.AmazonPricing, Target.AmazonSearch, Target.AmazonSellers, Target.AmazonBestsellers, Target.Amazon, Target.WalmartProduct, Target.WalmartSearch, Target.Walmart, Target.TargetProduct, Target.TargetSearch, Target.Target, Target.Universal, Target.Chatgpt, Target.Gemini, Target.BingAiMode, Target.Bbb, Target.Autotrader, Target.Mobile, Target.Airbnb, Target.AppleAppStore, Target.TiktokPost, Target.TiktokShopSearch, Target.TiktokShopProduct, Target.Tiktok, Target.YoutubeMetadata, Target.YoutubeSearch, Target.YoutubeSubtitles, Target.YoutubeChannel] as const;
 
 export interface GoogleSearchParams {
   query?: string;
@@ -367,6 +368,13 @@ export interface GeminiParams {
   callback_url?: string;
 }
 
+export interface BingAiModeParams {
+  prompt?: string;
+  parse?: boolean;
+  geo?: string;
+  callback_url?: string;
+}
+
 export interface BbbParams {
   url?: string;
   headless?: 'html' | 'png';
@@ -513,6 +521,7 @@ export type TargetParamsMap = {
   [Target.Universal]: UniversalParams;
   [Target.Chatgpt]: ChatgptParams;
   [Target.Gemini]: GeminiParams;
+  [Target.BingAiMode]: BingAiModeParams;
   [Target.Bbb]: BbbParams;
   [Target.Autotrader]: AutotraderParams;
   [Target.Mobile]: MobileParams;
@@ -533,12 +542,13 @@ export type ScrapeRequest = {
 }[TargetString];
 
 export type BatchRequest = {
-  [T in TargetString]: { target: T; url?: string[]; query?: string[] } & Omit<TargetParamsMap[T], "url" | "query">;
+  [T in TargetString]: { target: T; url?: string[]; query?: string[]; prompt?: string[] } & Omit<TargetParamsMap[T], "url" | "query" | "prompt">;
 }[TargetString];
 
 export type TargetMeta = {
   group: string;
   response_format: string;
+  async_only?: boolean;
   parameters: string[];
 };
 
@@ -657,6 +667,12 @@ export const targetMeta: Record<Target, TargetMeta> = {
     group: "AI Tools",
     response_format: "json",
     parameters: ["prompt", "parse", "geo", "xhr", "callback_url"],
+  },
+  [Target.BingAiMode]: {
+    group: "AI Tools",
+    response_format: "json",
+    async_only: true,
+    parameters: ["prompt", "parse", "geo", "callback_url"],
   },
   [Target.Bbb]: {
     group: "Business Reviews",

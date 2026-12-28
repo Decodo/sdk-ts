@@ -3,6 +3,7 @@ import type { JSONSchema4 } from 'json-schema';
 export type IRTarget = {
   group: string;
   response_format: string;
+  async_only?: boolean;
   parameter_schema: JSONSchema4;
 };
 

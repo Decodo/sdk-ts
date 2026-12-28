@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 import * as z from 'zod';
 import {
   WebScrapingApi,
@@ -8,6 +8,7 @@ import {
 import type { WebScrapingApiRoutes } from './web-scraping-api.js';
 import { TimeoutError, ValidationError } from '../errors.js';
 import { Target } from '../generated/targets.js';
+import type { BatchRequest } from '../generated/targets.js';
 import { HttpClient } from '../http.js';
 import { BundledSchema } from '../schema/bundled-schema.js';
 import { jsonResponse, mockFetch } from '../schema/test-helpers.js';
@@ -83,6 +84,35 @@ describe('WebScrapingApi validation', () => {
     });
 
     expect(http.post).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('WebScrapingApi batch', () => {
+  it('sends a list of prompts for a prompt target to the batch route', async () => {
+    const { api, http } = createApi(BundledSchema.shared);
+
+    await api.scrapeBatch({
+      target: Target.BingAiMode,
+      prompt: ['What is the capital of Lithuania?', 'Who wrote Dune?'],
+      parse: true,
+    });
+
+    expect(http.post).toHaveBeenCalledWith(`${SCRAPER_API_ROUTES.task}/batch`, {
+      target: 'bing_ai_mode',
+      prompt: ['What is the capital of Lithuania?', 'Who wrote Dune?'],
+      parse: true,
+    });
+  });
+
+  it('types url, query and prompt as lists in a batch request', () => {
+    type BatchOf<T extends Target> = Extract<BatchRequest, { target: T }>;
+
+    expectTypeOf<BatchOf<Target.BingAiMode>['prompt']>().toEqualTypeOf<string[] | undefined>();
+    expectTypeOf<BatchOf<Target.Chatgpt>['prompt']>().toEqualTypeOf<string[] | undefined>();
+    expectTypeOf<BatchOf<Target.Gemini>['prompt']>().toEqualTypeOf<string[] | undefined>();
+    expectTypeOf<BatchOf<Target.GoogleSearch>['query']>().toEqualTypeOf<string[] | undefined>();
+    expectTypeOf<BatchOf<Target.Universal>['url']>().toEqualTypeOf<string[] | undefined>();
+    expectTypeOf<BatchOf<Target.BingAiMode>['geo']>().toEqualTypeOf<string | undefined>();
   });
 });
 

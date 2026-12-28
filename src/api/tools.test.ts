@@ -2,6 +2,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { DecodoClient } from '../client.js';
 import { ResultError } from '../errors.js';
+import { BundledSchema } from '../schema/bundled-schema.js';
 import { RemoteSchema } from '../schema/remote-schema.js';
 import { jsonResponse, mockFetch } from '../schema/test-helpers.js';
 import type { IrSurfaceTool } from '../schema/types.js';
@@ -177,5 +178,64 @@ describe('runTool', () => {
 
   it('needs the job id', async () => {
     await expect(runTool(flows(), tool('mcp', 'crawl_status'), {})).rejects.toThrow('needs crawl_id');
+  });
+});
+
+describe('the task tools of the bundled mcp surface', () => {
+  const bundled = BundledSchema.shared;
+  const bundledTool = (name: string): IrSurfaceTool => {
+    const found = bundled.getSurface('mcp')?.tools.find((candidate) => candidate.name === name);
+    if (!found) {
+      throw new Error(`the bundled IR has no mcp tool ${name}`);
+    }
+    return found;
+  };
+  const bundledFlows = () =>
+    new DecodoClient({ webScrapingApi: { apiKey: 'key' }, schema: bundled }).webScrapingApi.flows;
+
+  it('shows only the prompt and geo of an async only target', () => {
+    const input = buildToolInputSchema(bundled, bundledTool('bing_ai_mode'));
+
+    expect(Object.keys(input.properties ?? {})).toEqual(['prompt', 'geo']);
+    expect(input.required).toEqual(['prompt']);
+  });
+
+  it('starts the target as a task, then reads its status and result by the task id', async () => {
+    const fetchMock = mockFetch((input) => {
+      const url = String(input);
+      if (url.endsWith('/v1/task/t1/results')) {
+        return jsonResponse({ results: [{ status_code: 200, content: { answer: 'hi' } }] });
+      }
+      if (url.endsWith('/v1/task/t1')) {return jsonResponse({ id: 't1', status: 'done' });}
+      return jsonResponse({ id: 't1', status: 'pending' });
+    });
+
+    await expect(runTool(bundledFlows(), bundledTool('bing_ai_mode'), { prompt: 'hello' })).resolves.toEqual({
+      id: 't1',
+      status: 'pending',
+    });
+    expect(String(fetchMock.mock.calls[0][0])).toMatch(/\/v1\/task$/);
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({
+      prompt: 'hello',
+      target: 'bing_ai_mode',
+      parse: true,
+    });
+    await expect(runTool(bundledFlows(), bundledTool('task_status'), { id: 't1' })).resolves.toEqual({
+      id: 't1',
+      status: 'done',
+    });
+    await expect(runTool(bundledFlows(), bundledTool('task_results'), { id: 't1' })).resolves.toEqual({ answer: 'hi' });
+  });
+
+  it('raises a task that has no result yet or that faulted', async () => {
+    mockFetch(() => new Response(null, { status: 204 }));
+    await expect(runTool(bundledFlows(), bundledTool('task_results'), { id: 't1' })).rejects.toMatchObject({
+      code: 'empty_response',
+    });
+
+    mockFetch(() => jsonResponse({ results: [{ status_code: 613, content: '' }] }));
+    await expect(runTool(bundledFlows(), bundledTool('task_results'), { id: 't1' })).rejects.toMatchObject({
+      code: '613',
+    });
   });
 });
